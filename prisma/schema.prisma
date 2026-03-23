@@ -14,12 +14,14 @@ model User {
   username      String   @unique
   email         String   @unique
   passwordHash  String
+  birthDate     DateTime?
   contactNumber String?
   position      String?
   avatarUrl     String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-  tasks          Task[]
+  tasks         Task[]
+  notifications Notification[]
 }
 
 model Task {
@@ -69,4 +71,21 @@ model Priority {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   tasks     Task[]
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  type      String
+  dedupeKey String?  @unique
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }

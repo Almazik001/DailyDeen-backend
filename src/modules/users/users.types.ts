@@ -4,6 +4,7 @@ export type UserDto = {
   lastName: string
   username: string
   email: string
+  birthDate: string | null
   contactNumber: string | null
   position: string | null
   avatarUrl: string | null
@@ -15,6 +16,7 @@ export type UpdateCurrentUserInput = {
   firstName?: string
   lastName?: string
   email?: string
+  birthDate?: string | null
   contactNumber?: string | null
   position?: string | null
   avatarUrl?: string | null

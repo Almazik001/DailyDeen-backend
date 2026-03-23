@@ -7,6 +7,7 @@ import tasksRoutes from '../modules/tasks/tasks.routes.js'
 import categoriesRoutes from '../modules/categories/categories.routes.js'
 import statusesRoutes from '../modules/statuses/statuses.routes.js'
 import prioritiesRoutes from '../modules/priorities/priorities.routes.js'
+import notificationsRoutes from '../modules/notifications/notifications.routes.js'
 import { errorMiddleware } from '../middlewares/error.middleware.js'
 import { notFoundMiddleware } from '../middlewares/not-found.middleware.js'
 
@@ -29,6 +30,7 @@ app.use('/api/tasks', tasksRoutes)
 app.use('/api/categories', categoriesRoutes)
 app.use('/api/statuses', statusesRoutes)
 app.use('/api/priorities', prioritiesRoutes)
+app.use('/api/notifications', notificationsRoutes)
 
 app.use(notFoundMiddleware)
 app.use(errorMiddleware)

@@ -52,6 +52,9 @@ src/
 - `POST /api/auth/login`
 - `GET /api/auth/me`
 - `PATCH /api/users/me`
+- `GET /api/notifications`
+- `PATCH /api/notifications/:id/read`
+- `PATCH /api/notifications/read-all`
 - `GET /api/tasks`
 - `GET /api/tasks/:id`
 - `POST /api/tasks`
@@ -70,3 +73,11 @@ src/
 - `POST /api/priorities`
 - `PATCH /api/priorities/:id`
 - `DELETE /api/priorities/:id`
+
+## Birthday Notifications
+
+- Set `birthDate` on the user profile in `YYYY-MM-DD` format.
+- The API generates in-app birthday notifications for the current user on login/profile access.
+- A same-day birthday notification is returned with `type: "birthday-today"`, `showAsModal: true`, and a `quote`.
+- To show the birthday modal only once per day in the frontend, display it only for unread `birthday-today` notifications and call `PATCH /api/notifications/:id/read` when the user closes it.
+- You can also process birthday notifications for all users with `npm run notifications:birthday`.

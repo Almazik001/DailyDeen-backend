@@ -2,11 +2,17 @@ import type { User } from '@prisma/client'
 import { db } from '../../config/db.js'
 import { AppError } from '../../shared/app-error.js'
 import {
+  normalizeBirthDate,
   normalizeEmail,
   normalizeName,
   normalizeOptionalText,
 } from '../../shared/normalizers.js'
+import { ensureBirthdayNotificationsForUser } from '../notifications/notifications.service.js'
 import type { UpdateCurrentUserInput, UserDto } from './users.types.js'
+
+function serializeBirthDate(value: Date | null) {
+  return value ? value.toISOString().slice(0, 10) : null
+}
 
 function toUserDto(user: User): UserDto {
   return {
@@ -15,6 +21,7 @@ function toUserDto(user: User): UserDto {
     lastName: user.lastName,
     username: user.username,
     email: user.email,
+    birthDate: serializeBirthDate(user.birthDate),
     contactNumber: user.contactNumber,
     position: user.position,
     avatarUrl: user.avatarUrl,
@@ -37,6 +44,7 @@ async function getUserRecord(userId: string) {
 
 export async function getCurrentUser(userId: string) {
   const user = await getUserRecord(userId)
+  await ensureBirthdayNotificationsForUser(user.id)
   return toUserDto(user)
 }
 
@@ -61,12 +69,27 @@ export async function updateCurrentUser(
     }
   }
 
+  let normalizedBirthDate: Date | null | undefined
+
+  if (input.birthDate !== undefined) {
+    if (input.birthDate === null || input.birthDate.trim().length === 0) {
+      normalizedBirthDate = null
+    } else {
+      try {
+        normalizedBirthDate = normalizeBirthDate(input.birthDate)
+      } catch {
+        throw new AppError(400, 'Birth date is invalid')
+      }
+    }
+  }
+
   const updatedUser = await db.user.update({
     where: { id: userId },
     data: {
       firstName: input.firstName ? normalizeName(input.firstName) : undefined,
       lastName: input.lastName ? normalizeName(input.lastName) : undefined,
       email: normalizedEmail,
+      birthDate: normalizedBirthDate,
       contactNumber:
         input.contactNumber !== undefined
           ? normalizeOptionalText(input.contactNumber)
@@ -81,6 +104,8 @@ export async function updateCurrentUser(
           : undefined,
     },
   })
+
+  await ensureBirthdayNotificationsForUser(updatedUser.id)
 
   return toUserDto(updatedUser)
 }
